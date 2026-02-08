@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💣 قنبلة الأسئلة - ملتي بلاير</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            background: white;
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 800px;
+            width: 100%;
+            padding: 40px;
+            animation: slideUp 0.6s ease-out;
+            position: relative;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .header .bomb-emoji {
+            font-size: 4em;
+            animation: shake 0.5s infinite;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+            animation: fadeIn 0.4s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Setup Screen */
+        .game-code {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .game-code h2 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .code-display {
+            font-size: 3em;
+            font-weight: bold;
+            color: #667eea;
+            letter-spacing: 10px;
+            margin: 20px 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .join-section {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+
+        .join-section h3 {
+            color: #667eea;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .join-input {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .join-input input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            font-size: 1.1em;
+        }
+
+        .join-input button {
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .join-input button:hover {
+            transform: scale(1.05);
+        }
+
+        .players-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .player-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            animation: popIn 0.3s ease-out;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        @keyframes popIn {
+            from {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .player-card .name {
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .player-card .hearts {
+            font-size: 1.5em;
+            margin: 10px 0;
+        }
+
+        .player-card .skip {
+            background: rgba(255,255,255,0.3);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            margin-top: 10px;
+            display: inline-block;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 18px 50px;
+            font-size: 1.3em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            font-weight: bold;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Game Screen */
+        .current-player-display {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            margin: 20px 0;
+            position: relative;
+        }
+
+        .current-player-display .player-info {
+            font-size: 2em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .current-player-display .hearts-display {
+            font-size: 2.5em;
+        }
+
+        .current-player-display .skip-display {
+            font-size: 1.2em;
+            color: #666;
+            margin-top: 10px;
+        }
+
+        .bomb-container {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            margin: 30px 0;
+            box-shadow: 0 10px 30px rgba(255,107,107,0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bomb-container.warning {
+            animation: warningShake 0.3s infinite;
+            background: linear-gradient(135deg, #ff0000 0%, #cc0000 100%);
+        }
+
+        @keyframes warningShake {
+            0%, 100% { transform: translateX(0) rotate(0deg); }
+            25% { transform: translateX(-5px) rotate(-2deg); }
+            75% { transform: translateX(5px) rotate(2deg); }
+        }
+
+        .bomb-emoji {
+            font-size: 8em;
+            animation: bombBounce 0.5s infinite;
+            filter: drop-shadow(0 10px 20px rgba(0,0,0,0.3));
+        }
+
+        @keyframes bombBounce {
+            0%, 100% { transform: translateY(0) rotate(-5deg); }
+            50% { transform: translateY(-10px) rotate(5deg); }
+        }
+
+        .timer-bar-container {
+            background: rgba(255,255,255,0.3);
+            height: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .timer-bar {
+            background: white;
+            height: 100%;
+            transition: width 1s linear;
+            border-radius: 10px;
+        }
+
+        .timer-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #333;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        .question-container {
+            background: white;
+            border: 4px solid #667eea;
+            padding: 30px;
+            border-radius: 20px;
+            margin: 20px 0;
+            min-height: 150px;
+        }
+
+        .question-container h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .question-container .question {
+            font-size: 1.8em;
+            color: #333;
+            font-weight: bold;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .answer-input {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.3em;
+            border: 3px solid #667eea;
+            border-radius: 10px;
+            text-align: center;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .answer-input:focus {
+            border-color: #f5576c;
+            box-shadow: 0 0 0 3px rgba(245,87,108,0.2);
+        }
+
+        .game-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .game-actions button {
+            flex: 1;
+            padding: 18px;
+            font-size: 1.2em;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(17,153,142,0.4);
+        }
+
+        .btn-skip {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .btn-skip:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(240,147,251,0.4);
+        }
+
+        .btn-skip:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Other Players */
+        .other-players {
+            margin-top: 30px;
+        }
+
+        .other-players h4 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        .other-players-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+        }
+
+        .mini-player-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            border: 2px solid #e0e0e0;
+        }
+
+        .mini-player-card.eliminated {
+            opacity: 0.4;
+            background: #ddd;
+        }
+
+        .mini-player-card .mini-name {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+
+        .mini-player-card .mini-hearts {
+            font-size: 1.2em;
+        }
+
+        .mini-player-card .mini-skip {
+            font-size: 0.85em;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        /* Explosion Animation */
+        .explosion-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            animation: fadeIn 0.2s ease-in;
+        }
+
+        .explosion-overlay.active {
+            display: flex;
+        }
+
+        .explosion-content {
+            text-align: center;
+        }
+
+        .explosion-emoji {
+            font-size: 15em;
+            animation: explode 0.6s ease-out;
+            filter: drop-shadow(0 0 30px rgba(255,107,107,0.8));
+        }
+
+        @keyframes explode {
+            0% {
+                opacity: 0;
+                transform: scale(0) rotate(0deg);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.3) rotate(180deg);
+            }
+            100% {
+                opacity: 0.8;
+                transform: scale(1) rotate(360deg);
+            }
+        }
+
+        .explosion-particles {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+        }
+
+        .particle {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            animation: particleFly 0.8s ease-out forwards;
+        }
+
+        @keyframes particleFly {
+            0% {
+                opacity: 1;
+                transform: translate(0, 0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(var(--tx), var(--ty)) scale(0);
+            }
+        }
+
+        .explosion-text {
+            color: white;
+            font-size: 3em;
+            font-weight: bold;
+            margin-top: 30px;
+            animation: fadeInUp 0.5s ease-out 0.3s both;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Winner Screen */
+        .winner-screen {
+            text-align: center;
+            padding: 40px 0;
+        }
+
+        .winner-screen .trophy {
+            font-size: 10em;
+            animation: bounce 1s infinite;
+            filter: drop-shadow(0 10px 30px rgba(102,126,234,0.5));
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-30px); }
+        }
+
+        .winner-screen h2 {
+            font-size: 2.5em;
+            color: #667eea;
+            margin: 20px 0;
+        }
+
+        .winner-screen .winner-name {
+            font-size: 4em;
+            color: #f5576c;
+            font-weight: bold;
+            margin: 20px 0;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.2);
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: #667eea;
+            position: absolute;
+            animation: confettiFall 3s linear infinite;
+        }
+
+        @keyframes confettiFall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .bomb-emoji {
+                font-size: 5em;
+            }
+
+            .explosion-emoji {
+                font-size: 10em;
+            }
+
+            .game-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="bomb-emoji">💣</div>
+            <h1>قنبلة الأسئلة</h1>
+            <p>لعبة ملتي بلاير مثيرة!</p>
+        </div>
+
+        <!-- Lobby Screen -->
+        <div class="screen active" id="lobbyScreen">
+            <div class="game-code">
+                <h2>🎮 غرفة اللعبة</h2>
+                <div class="code-display" id="gameCode">XXXX</div>
+                <p style="color: #666;">شارك هذا الكود مع أصدقائك</p>
+            </div>
+
+            <div class="join-section">
+                <h3>✨ انضم للعبة</h3>
+                <div class="join-input">
+                    <input type="text" id="playerNameInput" placeholder="اسمك" maxlength="12">
+                    <button onclick="joinGame()">انضم</button>
+                </div>
+            </div>
+
+            <div class="players-grid" id="playersGrid">
+                <p style="text-align: center; color: #999; grid-column: 1/-1;">في انتظار اللاعبين...</p>
+            </div>
+
+            <button class="btn" id="startBtn" onclick="startGame()" disabled>
+                🎮 ابدأ اللعبة (الحد الأدنى 2 لاعب)
+            </button>
+        </div>
+
+        <!-- Game Screen -->
+        <div class="screen" id="gameScreen">
+            <div class="current-player-display">
+                <div class="player-info" id="currentPlayerInfo">اللاعب الحالي</div>
+                <div class="hearts-display" id="currentPlayerHearts">❤️❤️❤️</div>
+                <div class="skip-display" id="currentPlayerSkip">تخطي: ⏭️ 1</div>
+            </div>
+
+            <div class="bomb-container" id="bombContainer">
+                <div class="bomb-emoji">💣</div>
+                <div class="timer-bar-container">
+                    <div class="timer-bar" id="timerBar"></div>
+                    <div class="timer-text" id="timerText">جاهز؟</div>
+                </div>
+            </div>
+
+            <div class="question-container">
+                <h3>❓ السؤال:</h3>
+                <div class="question" id="questionText">استعد للسؤال...</div>
+                <input type="text" class="answer-input" id="answerInput" placeholder="اكتب إجابتك هنا..." disabled>
+            </div>
+
+            <div class="game-actions">
+                <button class="btn-submit" onclick="submitAnswer()" id="submitBtn" disabled>
+                    ✅ إرسال الإجابة
+                </button>
+                <button class="btn-skip" onclick="useSkip()" id="skipBtn" disabled>
+                    ⏭️ تخطي
+                </button>
+            </div>
+
+            <div class="other-players">
+                <h4>👥 اللاعبون الآخرون:</h4>
+                <div class="other-players-grid" id="otherPlayersGrid"></div>
+            </div>
+        </div>
+
+        <!-- Winner Screen -->
+        <div class="screen" id="winnerScreen">
+            <div class="winner-screen">
+                <div class="trophy">🏆</div>
+                <h2>الفائز هو</h2>
+                <div class="winner-name" id="winnerName">اللاعب</div>
+                <div style="font-size: 3em; margin: 30px 0;">🎉🎊🎈</div>
+                <button class="btn" onclick="resetGame()">🔄 لعبة جديدة</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Explosion Overlay -->
+    <div class="explosion-overlay" id="explosionOverlay">
+        <div class="explosion-content">
+            <div class="explosion-emoji">💥</div>
+            <div class="explosion-particles" id="explosionParticles"></div>
+            <div class="explosion-text" id="explosionText">انفجرت القنبلة!</div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            { q: "ما هي عاصمة السعودية؟", a: "الرياض" },
+            { q: "كم عدد أيام الأسبوع؟", a: "7" },
+            { q: "ما لون السماء؟", a: "أزرق" },
+            { q: "ما أكبر كوكب في النظام الشمسي؟", a: "المشتري" },
+            { q: "كم عدد حروف اللغة العربية؟", a: "28" },
+            { q: "ما هو الحيوان الذي يسمى ملك الغابة؟", a: "الأسد" },
+            { q: "كم عدد أصابع اليد الواحدة؟", a: "5" },
+            { q: "ما لون الثلج؟", a: "أبيض" },
+            { q: "اذكر لون من ألوان قوس قزح", a: "أحمر" },
+            { q: "ما هو أسرع حيوان في العالم؟", a: "الفهد" },
+            { q: "كم عدد فصول السنة؟", a: "4" },
+            { q: "ما اسم كوكبنا؟", a: "الأرض" },
+            { q: "ما هو شكل كرة القدم؟", a: "دائري" },
+            { q: "اذكر اسم فاكهة", a: "تفاح" },
+            { q: "اذكر اسم خضار", a: "خيار" },
+            { q: "ما هو لون الشمس؟", a: "أصفر" },
+            { q: "كم رجل للعنكبوت؟", a: "8" },
+            { q: "ما هو أطول نهر في العالم؟", a: "النيل" },
+            { q: "اذكر اسم بحر", a: "الأحمر" },
+            { q: "كم عين للإنسان؟", a: "2" }
+        ];
+
+        let gameState = {
+            gameCode: generateGameCode(),
+            players: [],
+            currentPlayerIndex: 0,
+            currentQuestion: null,
+            timer: null,
+            timeLeft: 0,
+            totalTime: 0,
+            isRunning: false
+        };
+
+        function generateGameCode() {
+            return Math.random().toString(36).substring(2, 6).toUpperCase();
+        }
+
+        document.getElementById('gameCode').textContent = gameState.gameCode;
+
+        // Join game on Enter
+        document.getElementById('playerNameInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                joinGame();
+            }
+        });
+
+        // Submit answer on Enter
+        document.getElementById('answerInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && !this.disabled) {
+                submitAnswer();
+            }
+        });
+
+        function joinGame() {
+            const input = document.getElementById('playerNameInput');
+            const name = input.value.trim();
+            
+            if (name === '') {
+                alert('الرجاء إدخال اسمك!');
+                return;
+            }
+
+            if (gameState.players.some(p => p.name === name)) {
+                alert('هذا الاسم مستخدم بالفعل!');
+                return;
+            }
+
+            if (gameState.players.length >= 8) {
+                alert('الغرفة ممتلئة!');
+                return;
+            }
+
+            gameState.players.push({
+                name: name,
+                hearts: 3,
+                skips: 1,
+                eliminated: false
+            });
+
+            input.value = '';
+            updatePlayersGrid();
+            
+            if (gameState.players.length >= 2) {
+                document.getElementById('startBtn').disabled = false;
+                document.getElementById('startBtn').textContent = `🎮 ابدأ اللعبة (${gameState.players.length} لاعبين)`;
+            }
+        }
+
+        function updatePlayersGrid() {
+            const grid = document.getElementById('playersGrid');
+            
+            if (gameState.players.length === 0) {
+                grid.innerHTML = '<p style="text-align: center; color: #999; grid-column: 1/-1;">في انتظار اللاعبين...</p>';
+                return;
+            }
+
+            grid.innerHTML = gameState.players.map(player => `
+                <div class="player-card">
+                    <div class="name">${player.name}</div>
+                    <div class="hearts">${'❤️'.repeat(player.hearts)}</div>
+                    <div class="skip">⏭️ ${player.skips}</div>
+                </div>
+            `).join('');
+        }
+
+        function startGame() {
+            if (gameState.players.length < 2) {
+                alert('يجب أن يكون هناك لاعبين على الأقل!');
+                return;
+            }
+
+            showScreen('gameScreen');
+            startRound();
+        }
+
+        function startRound() {
+            // Random time between 15-30 seconds
+            gameState.totalTime = Math.floor(Math.random() * 16) + 15;
+            gameState.timeLeft = gameState.totalTime;
+            gameState.isRunning = true;
+
+            // Get random question
+            gameState.currentQuestion = questions[Math.floor(Math.random() * questions.length)];
+
+            // Update UI
+            updateCurrentPlayer();
+            updateOtherPlayers();
+            
+            document.getElementById('questionText').textContent = gameState.currentQuestion.q;
+            document.getElementById('answerInput').value = '';
+            document.getElementById('answerInput').disabled = false;
+            document.getElementById('submitBtn').disabled = false;
+            
+            const currentPlayer = gameState.players[gameState.currentPlayerIndex];
+            document.getElementById('skipBtn').disabled = currentPlayer.skips === 0;
+
+            document.getElementById('bombContainer').classList.remove('warning');
+            
+            startTimer();
+        }
+
+        function startTimer() {
+            const timerBar = document.getElementById('timerBar');
+            const timerText = document.getElementById('timerText');
+            const bombContainer = document.getElementById('bombContainer');
+            
+            timerBar.style.width = '100%';
+            
+            gameState.timer = setInterval(() => {
+                gameState.timeLeft--;
+                const percentage = (gameState.timeLeft / gameState.totalTime) * 100;
+                timerBar.style.width = percentage + '%';
+                timerText.textContent = `${gameState.timeLeft}s`;
+
+                if (gameState.timeLeft <= 5) {
+                    bombContainer.classList.add('warning');
+                }
+
+                if (gameState.timeLeft <= 0) {
+                    bombExplode();
+                }
+            }, 1000);
+        }
+
+        function updateCurrentPlayer() {
+            const player = gameState.players[gameState.currentPlayerIndex];
+            document.getElementById('currentPlayerInfo').textContent = `🎯 ${player.name}`;
+            document.getElementById('currentPlayerHearts').textContent = '❤️'.repeat(player.hearts);
+            document.getElementById('currentPlayerSkip').textContent = `تخطي: ⏭️ ${player.skips}`;
+        }
+
+        function updateOtherPlayers() {
+            const grid = document.getElementById('otherPlayersGrid');
+            const others = gameState.players.filter((_, index) => index !== gameState.currentPlayerIndex);
+            
+            grid.innerHTML = others.map(player => `
+                <div class="mini-player-card ${player.eliminated ? 'eliminated' : ''}">
+                    <div class="mini-name">${player.name}</div>
+                    <div class="mini-hearts">${'❤️'.repeat(player.hearts)}</div>
+                    <div class="mini-skip">⏭️ ${player.skips}</div>
+                </div>
+            `).join('');
+        }
+
+        function submitAnswer() {
+            const answer = document.getElementById('answerInput').value.trim();
+            
+            if (answer === '') {
+                alert('الرجاء كتابة إجابة!');
+                return;
+            }
+
+            clearInterval(gameState.timer);
+            gameState.isRunning = false;
+
+            // Check answer (case insensitive and flexible)
+            const correctAnswer = gameState.currentQuestion.a.toLowerCase();
+            const userAnswer = answer.toLowerCase();
+            
+            const isCorrect = userAnswer === correctAnswer || 
+                             correctAnswer.includes(userAnswer) || 
+                             userAnswer.includes(correctAnswer);
+
+            if (isCorrect) {
+                showCorrectFeedback();
+                setTimeout(() => {
+                    nextPlayer();
+                }, 1500);
+            } else {
+                alert(`❌ إجابة خاطئة! الإجابة الصحيحة: ${gameState.currentQuestion.a}`);
+                bombExplode();
+            }
+        }
+
+        function showCorrectFeedback() {
+            const questionContainer = document.querySelector('.question-container');
+            questionContainer.style.background = 'linear-gradient(135deg, #11998e 0%, #38ef7d 100%)';
+            questionContainer.style.color = 'white';
+            questionContainer.querySelector('h3').style.color = 'white';
+            
+            document.getElementById('questionText').textContent = '✅ إجابة صحيحة!';
+            document.getElementById('answerInput').disabled = true;
+            document.getElementById('submitBtn').disabled = true;
+            document.getElementById('skipBtn').disabled = true;
+
+            setTimeout(() => {
+                questionContainer.style.background = 'white';
+                questionContainer.style.color = '#333';
+                questionContainer.querySelector('h3').style.color = '#667eea';
+            }, 1500);
+        }
+
+        function useSkip() {
+            const player = gameState.players[gameState.currentPlayerIndex];
+            
+            if (player.skips === 0) {
+                alert('لا يوجد لديك تخطي متاح!');
+                return;
+            }
+
+            if (!confirm('هل تريد استخدام التخطي؟')) {
+                return;
+            }
+
+            player.skips--;
+            clearInterval(gameState.timer);
+            gameState.isRunning = false;
+
+            alert('⏭️ تم التخطي!');
+            nextPlayer();
+        }
+
+        function bombExplode() {
+            clearInterval(gameState.timer);
+            gameState.isRunning = false;
+
+            const player = gameState.players[gameState.currentPlayerIndex];
+            
+            // Show explosion
+            showExplosion(player.name);
+
+            // Reduce heart
+            player.hearts--;
+
+            setTimeout(() => {
+                if (player.hearts === 0) {
+                    player.eliminated = true;
+                    alert(`💀 ${player.name} خرج من اللعبة!`);
+                    
+                    // Check if only one player left
+                    const activePlayers = gameState.players.filter(p => !p.eliminated);
+                    if (activePlayers.length === 1) {
+                        showWinner(activePlayers[0].name);
+                        return;
+                    }
+                }
+
+                nextPlayer();
+            }, 2000);
+        }
+
+        function showExplosion(playerName) {
+            const overlay = document.getElementById('explosionOverlay');
+            const text = document.getElementById('explosionText');
+            const particles = document.getElementById('explosionParticles');
+            
+            text.textContent = `💥 ${playerName} فقد قلب!`;
+            
+            // Create particles
+            particles.innerHTML = '';
+            const colors = ['#ff6b6b', '#ee5a6f', '#f093fb', '#f5576c', '#feca57'];
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+                
+                const angle = (Math.PI * 2 * i) / 20;
+                const distance = 100 + Math.random() * 100;
+                particle.style.setProperty('--tx', Math.cos(angle) * distance + 'px');
+                particle.style.setProperty('--ty', Math.sin(angle) * distance + 'px');
+                
+                particles.appendChild(particle);
+            }
+            
+            overlay.classList.add('active');
+            
+            setTimeout(() => {
+                overlay.classList.remove('active');
+            }, 2000);
+        }
+
+        function nextPlayer() {
+            // Find next active player
+            do {
+                gameState.currentPlayerIndex = (gameState.currentPlayerIndex + 1) % gameState.players.length;
+            } while (gameState.players[gameState.currentPlayerIndex].eliminated);
+
+            startRound();
+        }
+
+        function showWinner(name) {
+            document.getElementById('winnerName').textContent = name;
+            showScreen('winnerScreen');
+            
+            // Add confetti
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.background = ['#667eea', '#f5576c', '#38ef7d', '#f093fb'][Math.floor(Math.random() * 4)];
+                    confetti.style.animationDelay = Math.random() * 3 + 's';
+                    document.body.appendChild(confetti);
+                    
+                    setTimeout(() => confetti.remove(), 3000);
+                }, i * 100);
+            }
+        }
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function resetGame() {
+            clearInterval(gameState.timer);
+            gameState = {
+                gameCode: generateGameCode(),
+                players: [],
+                currentPlayerIndex: 0,
+                currentQuestion: null,
+                timer: null,
+                timeLeft: 0,
+                totalTime: 0,
+                isRunning: false
+            };
+            
+            document.getElementById('gameCode').textContent = gameState.gameCode;
+            document.getElementById('startBtn').disabled = true;
+            document.getElementById('startBtn').textContent = '🎮 ابدأ اللعبة (الحد الأدنى 2 لاعب)';
+            
+            showScreen('lobbyScreen');
+            updatePlayersGrid();
+        }
+    </script>
+</body>
+</html>
